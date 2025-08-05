@@ -1,10 +1,24 @@
-import Image from "next/image";
+import { initializeDatabase, turso } from "@/lib/turso";
 
-export default function Home() {
+export default async function Home() {
+    const { rows } = await turso.execute("SELECT * FROM notes");
+    if (!rows) {
+        return <div>No data found</div>;
+    }
 
-  console.log(process.env.TURSO_DATABASE_URL);
-  console.log(process.env.TURSO_AUTH_TOKEN);
   return (
-    <h1>hi</h1>
+    <main>
+
+      <ul>
+      {rows.map((row) => (
+        <li key={row.id}>
+          <h2>{row.title}</h2>
+          <p>{row.content}</p>
+        </li>
+      ))}
+    </ul>
+
+      
+    </main>
   );
 }
